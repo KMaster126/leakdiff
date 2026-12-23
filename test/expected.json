@@ -1,0 +1,7 @@
+[
+  {"rule": "pgpassword-inline", "file": "p_pg.txt"},
+  {"rule": "mysql-password-env", "file": "p_mysqlpwd.txt"},
+  {"rule": "ansible-password-var", "file": "p_ansible.txt"},
+  {"rule": "sshpass-password", "file": "p_sshpass.txt"},
+  {"rule": "redis-url-credential", "file": "p_redis.txt"}
+]

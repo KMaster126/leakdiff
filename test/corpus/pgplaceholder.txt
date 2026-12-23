@@ -1,0 +1,1 @@
+PGPASSWORD=<your-password> psql -h localhost -U postgres

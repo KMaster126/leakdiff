@@ -1,0 +1,80 @@
+title = "leakdiff — gitleaks preset for credentials embedded in command syntax"
+
+# ============================================================
+# 5 rules, allowlist-hardened. Measured on the bundled 28-file corpus
+# with gitleaks 8.28.0 and 8.30.1:
+#   - 5/5 true positives, 0 false positives
+#   - the default gitleaks config finds 0 of the 5 positives
+#
+# Design notes:
+#  - each rule REQUIRES a literal secret value, never a placeholder
+#  - allowlists mirror gitleaks' own curl-auth-user style:
+#    <...>, $VAR, ${VAR}, ${{ secrets.X }}, trimmed placeholders
+#  - docker-login-stdin and mysql-dash-p were REMOVED (FP too high);
+#    see README "Rules deliberately not included"
+#
+# Upstream proposal: https://github.com/gitleaks/gitleaks/issues/2388
+# ============================================================
+
+[[rules]]
+id = "pgpassword-inline"
+description = "PostgreSQL password embedded in a command via the PGPASSWORD environment variable."
+regex = '''(?i)\bPGPASSWORD\s*=\s*['"]?([^\s'"$<{][^\s'"]*)['"]?'''
+secretGroup = 1
+keywords = ["pgpassword"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+    '''(?i)pgpassword\s*=\s*['"]?(?:<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\$\(\s*[^)]*\)|x{3,}|\*{3,}|\.{3,}|change[_-]?me|password|passwd|secret|example|your[_-]?\w*)''',
+]
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^(?:<.*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|x+|\*+|\.+|change[_-]?me|example|password|passwd|secret)$''']
+
+[[rules]]
+id = "mysql-password-env"
+description = "MySQL password embedded in a command via the MYSQL_PWD environment variable."
+regex = '''(?i)\bMYSQL_PWD\s*=\s*['"]?([^\s'"$<{][^\s'"]*)['"]?'''
+secretGroup = 1
+keywords = ["mysql_pwd"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+    '''(?i)mysql_pwd\s*=\s*['"]?(?:<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\$\(\s*[^)]*\)|x{3,}|\*{3,}|\.{3,}|change[_-]?me|password|passwd|example|your[_-]?\w*)''',
+]
+
+[[rules]]
+id = "ansible-password-var"
+description = "Ansible playbook or inventory password supplied as a plain value instead of a vault reference."
+regex = '''(?i)\bansible_(?:become_)?pass(?:word)?\s*[=:]\s*['"]?([^\s'"$<{][^\s'"]*)['"]?'''
+secretGroup = 1
+keywords = ["ansible_password", "ansible_become_pass", "ansible_pass"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+    '''(?i)ansible_\w*pass\w*\s*[=:]\s*['"]?(?:<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\{\{|\$\(|x{3,}|\*{3,}|change[_-]?me|example|your[_-]?\w*)?['"]?\s*(?:#|$)''',
+]
+
+[[rules]]
+id = "sshpass-password"
+description = "Password passed to sshpass with the -p flag, exposing it in shell history and process list."
+regex = '''\bsshpass\s+-p\s*(['"]?)([^\s'"$<][^\s'"]{2,})'''
+secretGroup = 2
+keywords = ["sshpass"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+    '''(?i)sshpass\s+-p\s*['"]?(?:<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\$\(|PASSWORD\b|password\b|passwd\b|pass\b|x{3,}|\*{3,}|change[_-]?me|your[_-]?\w*)''',
+]
+
+[[rules]]
+id = "redis-url-credential"
+description = "Redis connection URI that embeds a password."
+regex = '''(?i)\brediss?://(?:[^:\s/@]*):([^@\s/]{4,})@[^\s'"]+'''
+secretGroup = 1
+keywords = ["redis://", "rediss://"]
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = [
+    '''(?i)rediss?://[^:\s/@]*:(?:<[^>]*>|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\$\(|x{3,}|\*{3,}|change[_-]?me|password|passwd|example|your[_-]?\w*)@''',
+]

@@ -1,0 +1,1 @@
+# example: PGPASSWORD=secret psql -h localhost

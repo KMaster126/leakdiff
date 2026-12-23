@@ -1,0 +1,1 @@
+sshpass -p Hunter2SSHpw ssh deploy@prod

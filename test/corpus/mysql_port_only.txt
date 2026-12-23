@@ -1,0 +1,1 @@
+mysql -h db -P3306 -u app -p3306 dbname

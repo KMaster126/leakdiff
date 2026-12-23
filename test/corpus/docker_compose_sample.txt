@@ -1,0 +1,5 @@
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: example
+      REDIS_URL: redis://redis:6379

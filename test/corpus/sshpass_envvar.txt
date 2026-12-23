@@ -1,0 +1,1 @@
+sshpass -p "$SSHPASS" ssh -o StrictHostKeyChecking=no deploy@host

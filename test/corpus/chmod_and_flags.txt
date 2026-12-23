@@ -1,0 +1,1 @@
+chmod 600 -p /tmp/x && cp -p src dst && tar -p -czf out.tgz dir

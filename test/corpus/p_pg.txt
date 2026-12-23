@@ -1,0 +1,1 @@
+PGPASSWORD=Sup3rS3cretP4ss psql -h db.internal -U admin -d prod

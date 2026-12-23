@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1" # weekly: a new gitleaks release must not silently change these numbers
+
+jobs:
+  preset:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gitleaks: ["8.28.0", "8.30.1"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gitleaks ${{ matrix.gitleaks }}
+        run: |
+          set -euo pipefail
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${{ matrix.gitleaks }}/gitleaks_${{ matrix.gitleaks }}_linux_x64.tar.gz"
+          curl -fsSL -o gl.tar.gz "$url"
+          tar -xzf gl.tar.gz gitleaks
+          chmod +x gitleaks
+          ./gitleaks version
+
+      - name: Run corpus test
+        run: GITLEAKS=./gitleaks bash test/run.sh

@@ -1,0 +1,1 @@
+sshpass -p <password> ssh user@host.example.com

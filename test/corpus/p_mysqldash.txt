@@ -1,0 +1,1 @@
+mysql -h db -uroot -pMyS3cretDBpw -e "show tables"

@@ -1,0 +1,1 @@
+redis-sentinel://sentinel1:26379,sentinel2:26379/mymaster
